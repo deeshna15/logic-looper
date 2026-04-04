@@ -6,7 +6,7 @@ import { validateSolution } from '@/engine/validator';
 import type { PuzzleType } from '@/store/slices/puzzleSlice';
 
 interface Props {
-  data: { sequence: number[]; rule: string };
+  data: { title?: string; sequence: number[]; rule: string };
   solution: number;
 }
 
@@ -18,61 +18,61 @@ export function SequenceSolverPuzzle({ data, solution }: Props) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const answer = parseInt(input, 10);
-    if (isNaN(answer)) {
-      setFeedback('Enter a number');
+    if (Number.isNaN(answer)) {
+      setFeedback('Enter a whole number.');
       return;
     }
-    const result = validateSolution(
-      'sequence_solver' as PuzzleType,
-      data,
-      answer,
-      solution
-    );
+    const result = validateSolution('sequence_solver' as PuzzleType, data, answer, solution);
     dispatch(setUserAnswer(answer));
     if (result.valid) {
       setFeedback('Correct!');
       dispatch(markSolved());
     } else {
-      setFeedback('Not quite. Try again!');
+      setFeedback('Not quite — try another relationship between terms.');
     }
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="space-y-6"
-    >
-      <p className="text-slate-300">Find the next number in the sequence.</p>
-      <p className="text-slate-400 text-sm">Hint: {data.rule}</p>
-      <div className="flex items-center gap-2 flex-wrap">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+      {data.title ? <p className="puzzle-kicker">{data.title}</p> : null}
+      <p className="text-lg font-medium leading-snug text-ink-100 sm:text-xl">
+        Which number continues the sequence?
+      </p>
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
         {data.sequence.map((n, i) => (
-          <span key={i} className="text-2xl font-mono font-bold text-primary-400">
+          <span
+            key={i}
+            className="font-mono text-2xl font-semibold tabular-nums text-accent sm:text-3xl"
+          >
             {n}
           </span>
         ))}
-        <span className="text-2xl font-mono text-slate-500">?</span>
+        <span className="font-mono text-2xl text-ink-500 sm:text-3xl">?</span>
       </div>
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
+          pattern="-?[0-9]*"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Your answer"
-          className="flex-1 px-4 py-3 rounded-lg bg-slate-700/50 border border-slate-600 text-white placeholder-slate-500 focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          placeholder="Next number"
+          className="puzzle-input sm:max-w-xs"
+          aria-label="Your answer"
         />
-        <button
-          type="submit"
-          className="px-6 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold transition-colors"
-        >
-          Check
+        <button type="submit" className="puzzle-btn-primary w-full sm:w-auto">
+          Check answer
         </button>
       </form>
-      {feedback && (
-        <p className={`text-sm ${feedback === 'Correct!' ? 'text-green-400' : 'text-amber-400'}`}>
+      {feedback ? (
+        <p
+          className={`text-sm font-medium ${
+            feedback === 'Correct!' ? 'text-accent-muted' : 'text-coral-soft'
+          }`}
+        >
           {feedback}
         </p>
-      )}
+      ) : null}
     </motion.div>
   );
 }

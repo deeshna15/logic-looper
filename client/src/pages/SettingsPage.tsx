@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { setTimedMode, setDifficulty } from '@/store/slices/settingsSlice';
 import { loadSettings, saveSettings } from '@/services/persistenceService';
@@ -18,36 +19,53 @@ export function SettingsPage() {
     await saveSettings({ ...settings, difficultyLevel: level });
   };
 
+  const card = 'rounded-3xl border border-ink-600/70 bg-ink-850/35 p-5 shadow-card sm:p-6';
+
   return (
-    <div className="max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-6">Settings</h1>
-      <div className="space-y-6">
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/30 p-6">
-          <h2 className="font-semibold text-white mb-2">Timed mode</h2>
-          <p className="text-slate-400 text-sm mb-4">
+    <div className="mx-auto max-w-2xl">
+      <h1 className="font-display mb-6 text-2xl font-semibold text-paper sm:text-3xl">Settings</h1>
+      <div className="space-y-5">
+        <div className={`${card} md:hidden`}>
+          <h2 className="mb-3 font-semibold text-ink-100">Quick links</h2>
+          <div className="flex flex-col gap-2 text-sm">
+            <Link to="/achievements" className="text-accent hover:underline">
+              Achievements
+            </Link>
+            <Link to="/auth" className="text-accent hover:underline">
+              Account
+            </Link>
+          </div>
+        </div>
+        <div className={card}>
+          <h2 className="mb-2 font-semibold text-ink-100">Timed mode</h2>
+          <p className="mb-4 text-sm leading-relaxed text-ink-400">
             Optional timer for extra challenge. Your solve time will be recorded.
           </p>
           <button
+            type="button"
             onClick={() => handleTimedToggle(!timedMode)}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              timedMode ? 'bg-primary-500 text-white' : 'bg-slate-700 text-slate-300'
+            className={`min-h-touch rounded-2xl px-5 py-2.5 font-medium transition-colors ${
+              timedMode ? 'bg-accent text-ink-950' : 'bg-ink-700 text-ink-200 hover:bg-ink-600'
             }`}
           >
             {timedMode ? 'On' : 'Off'}
           </button>
         </div>
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/30 p-6">
-          <h2 className="font-semibold text-white mb-2">Difficulty</h2>
-          <p className="text-slate-400 text-sm mb-4">
+        <div className={card}>
+          <h2 className="mb-2 font-semibold text-ink-100">Difficulty</h2>
+          <p className="mb-4 text-sm leading-relaxed text-ink-400">
             Affects puzzle complexity (1–5). Auto-adjusts based on performance.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((l) => (
               <button
                 key={l}
+                type="button"
                 onClick={() => handleDifficulty(l)}
-                className={`w-10 h-10 rounded-lg font-medium transition-colors ${
-                  difficultyLevel === l ? 'bg-primary-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                className={`flex h-11 w-11 items-center justify-center rounded-xl font-semibold transition-colors ${
+                  difficultyLevel === l
+                    ? 'bg-accent text-ink-950'
+                    : 'bg-ink-700 text-ink-200 hover:bg-ink-600'
                 }`}
               >
                 {l}
@@ -55,9 +73,9 @@ export function SettingsPage() {
             ))}
           </div>
         </div>
-        <div className="rounded-xl border border-slate-700/50 bg-slate-800/30 p-6">
-          <h2 className="font-semibold text-white mb-2">Hints</h2>
-          <p className="text-slate-400 text-sm">
+        <div className={card}>
+          <h2 className="mb-2 font-semibold text-ink-100">Hints</h2>
+          <p className="text-sm text-ink-400">
             {hintsRemaining} remaining today. Resets at midnight.
           </p>
         </div>

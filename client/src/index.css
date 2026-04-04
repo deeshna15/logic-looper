@@ -5,8 +5,32 @@
 @layer base {
   html {
     @apply antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-slate-900 text-slate-100 font-sans min-h-screen;
+    @apply bg-ink-950 text-ink-100 font-sans min-h-screen min-h-[100dvh];
+    background-image:
+      radial-gradient(ellipse 120% 80% at 50% -20%, rgba(52, 211, 153, 0.12), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 100% 50%, rgba(251, 113, 133, 0.06), transparent 50%);
+  }
+}
+
+@layer components {
+  .puzzle-input {
+    @apply w-full min-h-touch rounded-2xl border border-ink-600 bg-ink-850/80 px-4 py-3.5 text-base text-ink-100 shadow-inner
+      placeholder:text-ink-500
+      focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
+  .puzzle-btn-primary {
+    @apply inline-flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-2xl bg-accent px-5 py-3.5 text-base font-semibold text-ink-950 shadow-lift
+      transition-[transform,box-shadow,background-color] active:scale-[0.98] hover:bg-accent-muted
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950;
+  }
+  .puzzle-btn-ghost {
+    @apply inline-flex min-h-touch items-center justify-center rounded-2xl border border-ink-600 bg-ink-850/50 px-4 py-3 text-sm font-medium text-ink-200
+      transition-colors hover:border-ink-500 hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
+  }
+  .puzzle-kicker {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-accent-muted/90;
   }
 }

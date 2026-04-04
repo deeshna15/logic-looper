@@ -6,7 +6,7 @@ import { validateSolution } from '@/engine/validator';
 import type { PuzzleType } from '@/store/slices/puzzleSlice';
 
 interface Props {
-  data: { sequence: string[]; rule: string };
+  data: { title?: string; sequence: string[]; rule: string };
   solution: string;
 }
 
@@ -18,57 +18,56 @@ export function PatternMatchingPuzzle({ data, solution }: Props) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const answer = input.trim();
-    const result = validateSolution(
-      'pattern_matching' as PuzzleType,
-      data,
-      answer,
-      solution
-    );
+    const result = validateSolution('pattern_matching' as PuzzleType, data, answer, solution);
     dispatch(setUserAnswer(answer));
     if (result.valid) {
       setFeedback('Correct!');
       dispatch(markSolved());
     } else {
-      setFeedback('Not quite. Try again!');
+      setFeedback('Try again — match the same symbol or character the pattern uses.');
     }
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="space-y-6"
-    >
-      <p className="text-slate-300">What comes next in the pattern?</p>
-      <p className="text-slate-400 text-sm">Hint: {data.rule}</p>
-      <div className="flex items-center gap-3 flex-wrap">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+      {data.title ? <p className="puzzle-kicker">{data.title}</p> : null}
+      <p className="text-lg font-medium leading-snug text-ink-100 sm:text-xl">
+        What comes next?
+      </p>
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         {data.sequence.map((s, i) => (
-          <span key={i} className="text-2xl">
+          <span
+            key={i}
+            className="flex h-14 min-w-[2.75rem] items-center justify-center rounded-2xl border border-ink-600 bg-ink-850/50 px-3 text-2xl sm:h-16 sm:text-3xl"
+          >
             {s}
           </span>
         ))}
-        <span className="text-2xl text-slate-500">?</span>
+        <span className="text-2xl text-ink-500 sm:text-3xl">?</span>
       </div>
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Your answer"
-          className="flex-1 px-4 py-3 rounded-lg bg-slate-700/50 border border-slate-600 text-white placeholder-slate-500 focus:ring-2 focus:ring-primary-500"
+          placeholder="Next in the pattern"
+          className="puzzle-input sm:max-w-xs"
+          aria-label="Your answer"
+          autoCapitalize="characters"
         />
-        <button
-          type="submit"
-          className="px-6 py-3 rounded-lg bg-primary-500 hover:bg-primary-600 text-white font-semibold transition-colors"
-        >
-          Check
+        <button type="submit" className="puzzle-btn-primary w-full sm:w-auto">
+          Check answer
         </button>
       </form>
-      {feedback && (
-        <p className={`text-sm ${feedback === 'Correct!' ? 'text-green-400' : 'text-amber-400'}`}>
+      {feedback ? (
+        <p
+          className={`text-sm font-medium ${
+            feedback === 'Correct!' ? 'text-accent-muted' : 'text-coral-soft'
+          }`}
+        >
           {feedback}
         </p>
-      )}
+      ) : null}
     </motion.div>
   );
 }
